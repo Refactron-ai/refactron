@@ -51,10 +51,14 @@ describe('verify_change schema', () => {
   });
 
   // #185: the handler tests skip zod, but the SDK parses through it first.
-  it('keeps an omitted trusted undefined and rejects a string after zod parses it', () => {
+  it('keeps an omitted trusted undefined, passes booleans through and rejects the rest', () => {
     const schema = z.object(verifyChangeInputSchema);
     expect(schema.parse({ repoRoot: '/repo' }).trusted).toBeUndefined();
-    expect(schema.safeParse({ repoRoot: '/repo', trusted: 'true' }).success).toBe(false);
+    expect(schema.parse({ repoRoot: '/repo', trusted: true }).trusted).toBe(true);
+    expect(schema.parse({ repoRoot: '/repo', trusted: false }).trusted).toBe(false);
+    for (const bad of ['true', 'false', 'yes', 1, 0]) {
+      expect(schema.safeParse({ repoRoot: '/repo', trusted: bad }).success).toBe(false);
+    }
   });
 });
 
