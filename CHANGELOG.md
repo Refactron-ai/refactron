@@ -7,6 +7,26 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased]
+
+### Security - dependencies
+
+Eight published advisories sat in the production dependencies of the lockfile:
+`cross-spawn` (critical, Windows only), `zod` and `body-parser` (high), and
+`hono`, `@hono/node-server`, `fast-uri`, `ip-address` and `qs` (moderate). All
+eight are now at patched versions, and refactron now requires `zod` `^4.6.6`,
+so a vulnerable `zod` can no longer be resolved for it.
+
+`hono`, `@hono/node-server`, `body-parser`, `qs` and `ip-address` belong to the
+MCP SDK's HTTP transport, which refactron never loads: its MCP server runs over
+stdio only.
+
+A fresh install already resolves every one of these to a patched version. If
+you installed refactron before the fixes and kept a lockfile, or installed it
+globally, run `npm update` or reinstall to pick them up. (#185)
+
+---
+
 ## [0.4.8] - 2026-10-12
 
 ### Security - files another local user placed above the verification copy reached your test run

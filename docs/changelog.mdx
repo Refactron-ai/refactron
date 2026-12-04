@@ -7,6 +7,23 @@ description: Release history for Refactron, newest first.
 Refactron follows [Semantic Versioning](https://semver.org/). The full,
 unabridged log lives in [`CHANGELOG.md`](https://github.com/Refactron-ai/refactron/blob/main/CHANGELOG.md).
 
+<Update label="Unreleased" description="on main">
+  **Security: dependency advisories cleared.** Eight published advisories sat in
+  the production dependencies of the lockfile: `cross-spawn` (critical, Windows
+  only), `zod` and `body-parser` (high), and `hono`, `@hono/node-server`,
+  `fast-uri`, `ip-address` and `qs` (moderate). All eight are now at patched
+  versions, and refactron now requires `zod` `^4.6.6`.
+
+  `hono`, `@hono/node-server`, `body-parser`, `qs` and `ip-address` belong to the
+  MCP SDK's HTTP transport, which refactron never loads: its MCP server runs
+  over stdio only.
+
+  A fresh install already gets the patched versions. If you installed refactron
+  before the fixes and kept a lockfile, or installed it globally, run
+  `npm update` or reinstall. (#185)
+
+</Update>
+
 <Update label="0.4.8" description="October 12, 2026">
   **Security: files another local user placed above the verification copy reached
   your test run**
