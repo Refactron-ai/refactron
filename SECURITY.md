@@ -19,10 +19,10 @@ careful description of one.
 
 ## Supported versions
 
-| Version   | Status                                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `0.4.x`   | **Supported.** Security fixes ship here.                                                                                        |
-| `0.3.x`   | End of life. Contains known false-`SAFE` defects fixed in `0.4.x`.                                                              |
+| Version   | Status                                                              |
+| --------- | ------------------------------------------------------------------- |
+| `0.4.x`   | **Supported.** Security fixes ship here.                            |
+| `0.3.x`   | End of life. Contains known false-`SAFE` defects fixed in `0.4.x`.  |
 | `≤ 0.2.x` | End of life. Contains [GHSA-q3vj-5qq5-m84g](https://github.com/Refactron-ai/refactron/security/advisories/GHSA-q3vj-5qq5-m84g). |
 
 Refactron is pre-1.0 and ships behaviour changes in patch releases. Security
@@ -126,10 +126,10 @@ Python, verdicts degrade to `UNPROVEN` rather than failing open.
 
 ## Past advisories
 
-| Advisory                                                                                                 | Affected            | Fixed   | Summary                                                                                                                                                                           |
-| -------------------------------------------------------------------------------------------------------- | ------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [GHSA-q3vj-5qq5-m84g](https://github.com/Refactron-ai/refactron/security/advisories/GHSA-q3vj-5qq5-m84g) | `>= 0.2.0, < 0.4.2` | `0.4.2` | The shadow tree hardlinked unchanged files, so a verified test suite could write through into the caller's repository while the verdict reported `SAFE`.                          |
-| [GHSA-qfjx-7h62-ggqm](https://github.com/Refactron-ai/refactron/security/advisories/GHSA-qfjx-7h62-ggqm) | `<= 0.4.7`          | `0.4.8` | Verification copies were created under the shared temp directory, so another local user could place runner config or `conftest.py` above the copy and have it reach the test run. |
+| Advisory | Affected | Fixed | Summary |
+| --- | --- | --- | --- |
+| [GHSA-q3vj-5qq5-m84g](https://github.com/Refactron-ai/refactron/security/advisories/GHSA-q3vj-5qq5-m84g) | `>= 0.2.0, < 0.4.2` | `0.4.2` | The shadow tree hardlinked unchanged files, so a verified test suite could write through into the caller's repository while the verdict reported `SAFE`. |
+| [GHSA-qfjx-7h62-ggqm](https://github.com/Refactron-ai/refactron/security/advisories/GHSA-qfjx-7h62-ggqm) | `<= 0.4.7` | `0.4.8` | Verification copies were created under the shared temp directory, so another local user could place runner config or `conftest.py` above the copy and have it reach the test run. |
 
 ## Known dependency advisories
 

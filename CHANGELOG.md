@@ -264,6 +264,7 @@ Also hardened:
   GHSA-7gr9-rqqx-xg6m. `REFACTRON_FORWARD_ENV` re-admits a var an operator knows is
   a non-secret; redaction stays best-effort, not a sandbox (ADR-20).
 
+
 ### Added — `--flaky-check`, an opt-in stability check
 
 A default `SAFE` assumes your tests are deterministic. The suite runs once, so a
@@ -528,7 +529,7 @@ containment.
 
 The shadow tree was populated with **hardlinks**, so every file your diff did not
 change shared an inode with your real file. The tests gate then runs the test
-suite _as the diff defines it_ — and a diff may edit `conftest.py`, a fixture, or
+suite *as the diff defines it* — and a diff may edit `conftest.py`, a fixture, or
 any test file. Any in-place write from that suite went straight through into your
 repository, and the verdict said `SAFE` while it happened.
 
@@ -569,12 +570,12 @@ the classifier parsed and confidently mislabelled, so the documented hedge did n
 cover them. None is a regression — 0.4.0 also returns `SAFE` — but 0.4.1 wrote an
 affirmative `testScope` into the report while doing it.
 
-| Command                                         | Was    | Now        |
-| ----------------------------------------------- | ------ | ---------- |
+| Command | Was | Now |
+| --- | --- | --- |
 | `pytest -q --durations-min=0.5 tests/test_a.py` | `SAFE` | `UNPROVEN` |
-| `python3 -m unittest discover -s tests/unit`    | `SAFE` | `UNPROVEN` |
-| `pytest --cov --collect-only`                   | `full` | `narrowed` |
-| `python3 runtests.py`                           | `full` | `unknown`  |
+| `python3 -m unittest discover -s tests/unit` | `SAFE` | `UNPROVEN` |
+| `pytest --cov --collect-only` | `full` | `narrowed` |
+| `python3 runtests.py` | `full` | `unknown` |
 
 The first is the serious one: the scanner stopped at the first flag it did not
 recognise and discarded any filter after it, so a single stock pytest flag
@@ -609,13 +610,13 @@ these are correctness fixes and they should reach you without a manual bump.
 Each was reproduced before being fixed. In every case a **passing** suite and
 **measured** coverage still produced a `SAFE` that the full suite contradicts.
 
-| The command                            | Was                                   | Now        |
-| -------------------------------------- | ------------------------------------- | ---------- |
-| `pytest -q tests/test_scale.py`        | `SAFE` on a change that breaks a test | `UNPROVEN` |
-| `pytest -q --collect-only`             | `SAFE` while running **zero** tests   | `UNPROVEN` |
-| `PYTEST_ADDOPTS="-k x" pytest -q`      | `SAFE` while running one test         | `UNPROVEN` |
-| `python3 -m unittest tests.test_scale` | `SAFE` on a change the suite catches  | `UNPROVEN` |
-| 40 statements changed, 1 executed      | `SAFE`, "the changed code is covered" | `UNPROVEN` |
+| The command | Was | Now |
+| --- | --- | --- |
+| `pytest -q tests/test_scale.py` | `SAFE` on a change that breaks a test | `UNPROVEN` |
+| `pytest -q --collect-only` | `SAFE` while running **zero** tests | `UNPROVEN` |
+| `PYTEST_ADDOPTS="-k x" pytest -q` | `SAFE` while running one test | `UNPROVEN` |
+| `python3 -m unittest tests.test_scale` | `SAFE` on a change the suite catches | `UNPROVEN` |
+| 40 statements changed, 1 executed | `SAFE`, "the changed code is covered" | `UNPROVEN` |
 
 If you acted on a `SAFE` from 0.4.0 or earlier for a change verified with a
 narrowed test command, or one where `coverage.changedStatements` showed
@@ -688,6 +689,7 @@ parse the verdict string will see more `UNPROVEN`.
 - The MCP `testCmd` schema now states the narrowing rule, so an agent learns it
   before spending a verification run rather than after.
 
+
 ### Security
 
 - Cleared two high and one moderate advisory (`nanoid`, `ip-address`, `hono`),
@@ -709,6 +711,7 @@ parse the verdict string will see more `UNPROVEN`.
   your config files are not. Tracked in #118.
 - **Statement-level, not branch-level.** A changed `if` whose true branch never
   ran still counts as covered. Tracked in #117.
+
 
 ---
 
