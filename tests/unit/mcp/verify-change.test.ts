@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { execSync } from 'node:child_process';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
 import {
   handleVerifyChange,
   verifyChangeInputSchema,
@@ -47,6 +48,13 @@ describe('verify_change schema', () => {
     // Not arbitrary: this string ships on every tool listing, so it competes
     // with the tool's own description. Two sentences is the budget.
     expect(desc.length).toBeLessThan(260);
+  });
+
+  // #185: the handler tests skip zod, but the SDK parses through it first.
+  it('keeps an omitted trusted undefined and rejects a string after zod parses it', () => {
+    const schema = z.object(verifyChangeInputSchema);
+    expect(schema.parse({ repoRoot: '/repo' }).trusted).toBeUndefined();
+    expect(schema.safeParse({ repoRoot: '/repo', trusted: 'true' }).success).toBe(false);
   });
 });
 
