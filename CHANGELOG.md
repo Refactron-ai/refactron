@@ -11,19 +11,23 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Security - dependencies
 
-Eight published advisories sat in the production dependencies of the lockfile:
-`cross-spawn` (critical, Windows only), `zod` and `body-parser` (high), and
-`hono`, `@hono/node-server`, `fast-uri`, `ip-address` and `qs` (moderate). All
-eight are now at patched versions, and refactron now requires `zod` `^4.6.6`,
-so a vulnerable `zod` can no longer be resolved for it.
+The lockfile's production dependencies included eight packages with published
+advisories: `cross-spawn` (critical, Windows only), `zod` and `body-parser`
+(high), and `hono`, `@hono/node-server`, `fast-uri`, `ip-address` and `qs`
+(moderate). The lockfile now pins patched versions of all eight, and refactron
+now requires `zod` `^4.6.6`. That floor covers refactron's own use of `zod`; the
+MCP SDK resolves its own copy and can still use an older one already in your
+project.
 
 `hono`, `@hono/node-server`, `body-parser`, `qs` and `ip-address` belong to the
 MCP SDK's HTTP transport, which refactron never loads: its MCP server runs over
 stdio only.
 
-A fresh install already resolves every one of these to a patched version. If
-you installed refactron before the fixes and kept a lockfile, or installed it
-globally, run `npm update` or reinstall to pick them up. (#185)
+A new global install, or a new project, gets patched versions of all eight. An
+existing project keeps the versions its lockfile already has, even when you add
+refactron to it. Run `npm update` in the project, or `npm install -g refactron`
+for a global install, then check with `npm ls zod cross-spawn` (add `-g` for a
+global install). (#185)
 
 ---
 
@@ -259,7 +263,6 @@ Also hardened:
   connection strings, PEM blocks, high-entropy blobs — closing
   GHSA-7gr9-rqqx-xg6m. `REFACTRON_FORWARD_ENV` re-admits a var an operator knows is
   a non-secret; redaction stays best-effort, not a sandbox (ADR-20).
-
 
 ### Added — `--flaky-check`, an opt-in stability check
 
@@ -525,7 +528,7 @@ containment.
 
 The shadow tree was populated with **hardlinks**, so every file your diff did not
 change shared an inode with your real file. The tests gate then runs the test
-suite *as the diff defines it* — and a diff may edit `conftest.py`, a fixture, or
+suite _as the diff defines it_ — and a diff may edit `conftest.py`, a fixture, or
 any test file. Any in-place write from that suite went straight through into your
 repository, and the verdict said `SAFE` while it happened.
 
@@ -566,12 +569,12 @@ the classifier parsed and confidently mislabelled, so the documented hedge did n
 cover them. None is a regression — 0.4.0 also returns `SAFE` — but 0.4.1 wrote an
 affirmative `testScope` into the report while doing it.
 
-| Command | Was | Now |
-| --- | --- | --- |
+| Command                                         | Was    | Now        |
+| ----------------------------------------------- | ------ | ---------- |
 | `pytest -q --durations-min=0.5 tests/test_a.py` | `SAFE` | `UNPROVEN` |
-| `python3 -m unittest discover -s tests/unit` | `SAFE` | `UNPROVEN` |
-| `pytest --cov --collect-only` | `full` | `narrowed` |
-| `python3 runtests.py` | `full` | `unknown` |
+| `python3 -m unittest discover -s tests/unit`    | `SAFE` | `UNPROVEN` |
+| `pytest --cov --collect-only`                   | `full` | `narrowed` |
+| `python3 runtests.py`                           | `full` | `unknown`  |
 
 The first is the serious one: the scanner stopped at the first flag it did not
 recognise and discarded any filter after it, so a single stock pytest flag
@@ -606,13 +609,13 @@ these are correctness fixes and they should reach you without a manual bump.
 Each was reproduced before being fixed. In every case a **passing** suite and
 **measured** coverage still produced a `SAFE` that the full suite contradicts.
 
-| The command | Was | Now |
-| --- | --- | --- |
-| `pytest -q tests/test_scale.py` | `SAFE` on a change that breaks a test | `UNPROVEN` |
-| `pytest -q --collect-only` | `SAFE` while running **zero** tests | `UNPROVEN` |
-| `PYTEST_ADDOPTS="-k x" pytest -q` | `SAFE` while running one test | `UNPROVEN` |
-| `python3 -m unittest tests.test_scale` | `SAFE` on a change the suite catches | `UNPROVEN` |
-| 40 statements changed, 1 executed | `SAFE`, "the changed code is covered" | `UNPROVEN` |
+| The command                            | Was                                   | Now        |
+| -------------------------------------- | ------------------------------------- | ---------- |
+| `pytest -q tests/test_scale.py`        | `SAFE` on a change that breaks a test | `UNPROVEN` |
+| `pytest -q --collect-only`             | `SAFE` while running **zero** tests   | `UNPROVEN` |
+| `PYTEST_ADDOPTS="-k x" pytest -q`      | `SAFE` while running one test         | `UNPROVEN` |
+| `python3 -m unittest tests.test_scale` | `SAFE` on a change the suite catches  | `UNPROVEN` |
+| 40 statements changed, 1 executed      | `SAFE`, "the changed code is covered" | `UNPROVEN` |
 
 If you acted on a `SAFE` from 0.4.0 or earlier for a change verified with a
 narrowed test command, or one where `coverage.changedStatements` showed
@@ -685,7 +688,6 @@ parse the verdict string will see more `UNPROVEN`.
 - The MCP `testCmd` schema now states the narrowing rule, so an agent learns it
   before spending a verification run rather than after.
 
-
 ### Security
 
 - Cleared two high and one moderate advisory (`nanoid`, `ip-address`, `hono`),
@@ -707,7 +709,6 @@ parse the verdict string will see more `UNPROVEN`.
   your config files are not. Tracked in #118.
 - **Statement-level, not branch-level.** A changed `if` whose true branch never
   ran still counts as covered. Tracked in #117.
-
 
 ---
 
