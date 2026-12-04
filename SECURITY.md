@@ -19,10 +19,10 @@ careful description of one.
 
 ## Supported versions
 
-| Version   | Status                                                              |
-| --------- | ------------------------------------------------------------------- |
-| `0.4.x`   | **Supported.** Security fixes ship here.                            |
-| `0.3.x`   | End of life. Contains known false-`SAFE` defects fixed in `0.4.x`.  |
+| Version   | Status                                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `0.4.x`   | **Supported.** Security fixes ship here.                                                                                        |
+| `0.3.x`   | End of life. Contains known false-`SAFE` defects fixed in `0.4.x`.                                                              |
 | `≤ 0.2.x` | End of life. Contains [GHSA-q3vj-5qq5-m84g](https://github.com/Refactron-ai/refactron/security/advisories/GHSA-q3vj-5qq5-m84g). |
 
 Refactron is pre-1.0 and ships behaviour changes in patch releases. Security
@@ -113,7 +113,8 @@ guarantee.
 - PyPI releases use a trusted publisher. That attestation covers the **shim**,
   not the engine: the shim executes whichever `refactron` binary is first on your
   `PATH`. If you pin the PyPI package, pin the npm package to the same version.
-- Releases are gated on `npm audit --audit-level=high`.
+- CI runs `npm audit --audit-level=high` weekly and on every push to `main`.
+  The release workflow does not run an audit step of its own.
 - Remediation is lockfile-only where possible; a declared range is not widened to
   clear an advisory.
 
@@ -125,11 +126,15 @@ Python, verdicts degrade to `UNPROVEN` rather than failing open.
 
 ## Past advisories
 
-| Advisory | Affected | Fixed | Summary |
-| --- | --- | --- | --- |
-| [GHSA-q3vj-5qq5-m84g](https://github.com/Refactron-ai/refactron/security/advisories/GHSA-q3vj-5qq5-m84g) | `>= 0.2.0, < 0.4.2` | `0.4.2` | The shadow tree hardlinked unchanged files, so a verified test suite could write through into the caller's repository while the verdict reported `SAFE`. |
+| Advisory                                                                                                 | Affected            | Fixed   | Summary                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------------- | ------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [GHSA-q3vj-5qq5-m84g](https://github.com/Refactron-ai/refactron/security/advisories/GHSA-q3vj-5qq5-m84g) | `>= 0.2.0, < 0.4.2` | `0.4.2` | The shadow tree hardlinked unchanged files, so a verified test suite could write through into the caller's repository while the verdict reported `SAFE`.                          |
+| [GHSA-qfjx-7h62-ggqm](https://github.com/Refactron-ai/refactron/security/advisories/GHSA-qfjx-7h62-ggqm) | `<= 0.4.7`          | `0.4.8` | Verification copies were created under the shared temp directory, so another local user could place runner config or `conftest.py` above the copy and have it reach the test run. |
 
 ## Known dependency advisories
 
-None outstanding. `npm audit --audit-level=high` reports zero vulnerabilities as
-of `0.4.2`.
+- **Production dependencies** (what installs with refactron): none outstanding
+  on `main`. `npm audit --omit=dev` reports zero vulnerabilities after #185.
+- **Development tooling** (vitest and its dependencies, rimraf,
+  typescript-eslint): advisories remain that do not ship in the package. Tracked
+  in #182.
